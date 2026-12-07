@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Final Fantasy - NES | Kubo Touch</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background-color: #0b0c10;
+            background-image: radial-gradient(circle at 50% 25%, #1b2234 0%, #0b0c10 75%);
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tela Inicial (Launcher Card) */
+        #launcher {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            text-align: center;
+            z-index: 10;
+            transition: opacity 0.4s ease;
+        }
+
+        .brand-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #64b5f6;
+            margin-bottom: 18px;
+            opacity: 0.85;
+        }
+
+        /* Container 3D da Capa */
+        .cover-wrapper {
+            perspective: 1000px;
+            margin-bottom: 26px;
+        }
+
+        .cover-card {
+            position: relative;
+            width: 230px;
+            height: 315px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(100, 181, 246, 0.18);
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
+            background: linear-gradient(135deg, #162447, #1f4068);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .cover-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Brilho dinâmico sobre a capa */
+        .gloss {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32), transparent 65%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            mix-blend-mode: overlay;
+        }
+
+        .game-title {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        .game-subtitle {
+            font-size: 13px;
+            color: #9aa5b1;
+            margin-bottom: 28px;
+        }
+
+        /* Botão Jogar */
+        .play-btn {
+            width: 100%;
+            max-width: 260px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Opção alternativa caso queira carregar o .nes direto do celular */
+        .rom-upload-label {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #7b8794;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #romInput {
+            display: none;
+        }
+
+        /* Área do Emulador em Tela Cheia */
+        #game-container {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            background: #000000;
+            z-index: 20;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="launcher">
+        <div class="brand-tag">KUBO TOUCH • NES</div>
+
+        <div class="cover-wrapper">
+            <div class="cover-card" id="coverCard">
+                <!-- Coloque a imagem da capa na mesma pasta com o nome capa.jpg -->
+                <img src="capa.jpg" alt="Final Fantasy NES" onerror="this.style.display='none'">
+                <div class="gloss" id="gloss"></div>
+            </div>
+        </div>
+
+        <h1 class="game-title">FINAL FANTASY</h1>
+        <p class="game-subtitle">Nintendo Entertainment System • 1987</p>
+
+        <button class="play-btn" id="startBtn">Jogar Agora</button>
+
+        <label for="romInput" class="rom-upload-label">Ou selecionar arquivo .nes do aparelho</label>
+        <input type="file" id="romInput" accept=".nes,.zip">
+    </div>
+
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
+
+    <script>
+        // --- Efeito 3D e Brilho na Capa ---
+        const card = document.getElementById('coverCard');
+        const gloss = document.getElementById('gloss');
+
+        function handleMove(clientX, clientY) {
+            const rect = card.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -14;
+            const rotateY = ((x - centerX) / centerX) * 14;
+
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+            gloss.style.opacity = '1';
+            gloss.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255,255,255,0.45), transparent 65%)`;
+        }
+
+        function resetCard() {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+            gloss.style.opacity = '0';
+        }
+
+        card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+        card.addEventListener('mouseleave', resetCard);
+
+        card.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handleMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+        card.addEventListener('touchend', resetCard);
+
+        // --- Inicialização do EmulatorJS ---
+        function startEmulator(romUrl) {
+            document.getElementById('launcher').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+
+            window.EJS_player = '#game';
+            window.EJS_core = 'nes';
+            window.EJS_gameName = 'Final Fantasy';
+            window.EJS_gameUrl = romUrl;
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+            window.EJS_language = 'pt-BR';
+            window.EJS_startOnLoaded = true;
+            window.EJS_color = '#2563eb';
+
+            const script = document.createElement('script');
+            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            document.body.appendChild(script);
+        }
+
+        // Botão principal: aponta para o arquivo finalfantasy.nes na mesma pasta do repositório
+        document.getElementById('startBtn').addEventListener('click', () => {
+            startEmulator('finalfantasy.nes');
+        });
+
+        // Caso você selecione o arquivo .nes manualmente pelo navegador
+        document.getElementById('romInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const blobUrl = URL.createObjectURL(file);
+                startEmulator(blobUrl);
+            }
+        });
+    </script>
+</body>
+</html>
