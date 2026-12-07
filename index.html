@@ -1,213 +1,302 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Final Fantasy - NES | Kubo Touch</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Final Fantasy (NES) — Kubo Touch</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141824;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --text: #f5f7fa;
+      --muted: #9aa3b2;
+      --border: rgba(255, 255, 255, 0.08);
+    }
 
-        body {
-            background-color: #0b0c10;
-            background-image: radial-gradient(circle at 50% 25%, #1b2234 0%, #0b0c10 75%);
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            height: 100dvh;
-            width: 100vw;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        #launcher {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            max-width: 420px;
-            padding: 24px;
-            text-align: center;
-            z-index: 10;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #181e2e 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
 
-        .brand-tag {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
-            color: #64b5f6;
-            margin-bottom: 18px;
-            opacity: 0.85;
-        }
+    .launcher {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-        .cover-wrapper {
-            perspective: 1000px;
-            margin-bottom: 26px;
-        }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
 
-        .cover-card {
-            position: relative;
-            width: 230px;
-            height: 315px;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(100, 181, 246, 0.18);
-            transform-style: preserve-3d;
-            transition: transform 0.12s ease-out;
-            background: linear-gradient(135deg, #162447, #1f4068);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-        }
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      max-height: 300px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .cover-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      display: block;
+    }
 
-        .gloss {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32), transparent 65%);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-            mix-blend-mode: overlay;
-        }
+    .btn-arrow {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(15, 18, 28, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
 
-        .game-title {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-        }
+    .btn-arrow:hover {
+      background: rgba(30, 35, 52, 0.96);
+    }
 
-        .game-subtitle {
-            font-size: 13px;
-            color: #9aa5b1;
-            margin-bottom: 28px;
-        }
+    .btn-arrow:active {
+      transform: scale(0.95);
+    }
 
-        .play-btn {
-            width: 100%;
-            max-width: 260px;
-            padding: 16px 32px;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #ffffff;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            border: none;
-            border-radius: 50px;
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
-            cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
+    .btn-back-cover {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+    }
 
-        .play-btn:active {
-            transform: scale(0.96);
-        }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
 
-        #game-container {
-            display: none;
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100dvh;
-            background: #000000;
-            z-index: 20;
-        }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
 
-        #game {
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .btn-play {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-play:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-play:active {
+      transform: scale(0.98);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .status.error {
+      color: #ff6b6b;
+    }
+
+    /* Área do emulador */
+    #emulator-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #000;
+      z-index: 10;
+    }
+
+    #emulator-screen.active {
+      display: block;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+
+    .btn-exit {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 50;
+    }
+  </style>
 </head>
 <body>
+  <main class="launcher" id="launcher">
+    <section class="card">
+      <div class="cover-wrap">
+        <button class="btn-arrow btn-back-cover" id="btn-back-cover" type="button" aria-label="Voltar" title="Voltar">←</button>
+        <img src="nes_finalfantasy_2.jpg" alt="Capa de Final Fantasy (NES)" />
+      </div>
+      <span class="badge">Nintendo Entertainment System • NES</span>
+      <h1>Final Fantasy</h1>
+      <p class="subtitle">Toca em jogar para iniciar o emulador no navegador.</p>
+      <button class="btn-play" id="btn-start" type="button">▶ Jogar Agora</button>
+      <p class="status" id="status-msg"></p>
+    </section>
+  </main>
 
-    <div id="launcher">
-        <div class="brand-tag">KUBO TOUCH • NES</div>
+  <section id="emulator-screen" aria-label="Tela do jogo">
+    <button class="btn-arrow btn-exit" id="btn-exit" type="button" aria-label="Voltar à capa" title="Voltar à capa">←</button>
+    <div id="game"></div>
+  </section>
 
-        <div class="cover-wrapper">
-            <div class="cover-card" id="coverCard">
-                <img src="nes_finalfantasy_2.jpg" alt="Final Fantasy NES">
-                <div class="gloss" id="gloss"></div>
-            </div>
-        </div>
+  <script>
+    const ROM_FILENAME = "Final Fantasy (USA).nes";
+    const COVER_FILENAME = "nes_finalfantasy_2.jpg";
 
-        <h1 class="game-title">FINAL FANTASY</h1>
-        <p class="game-subtitle">Nintendo Entertainment System • 1987</p>
+    const launcherEl = document.getElementById("launcher");
+    const emulatorScreenEl = document.getElementById("emulator-screen");
+    const gameContainerEl = document.getElementById("game");
+    const btnStart = document.getElementById("btn-start");
+    const btnExit = document.getElementById("btn-exit");
+    const btnBackCover = document.getElementById("btn-back-cover");
+    const statusMsg = document.getElementById("status-msg");
 
-        <button class="play-btn" id="startBtn">Jogar Agora</button>
-    </div>
+    let emulatorLoaded = false;
 
-    <div id="game-container">
-        <div id="game"></div>
-    </div>
-
-    <script>
-        const card = document.getElementById('coverCard');
-        const gloss = document.getElementById('gloss');
-
-        function handleMove(clientX, clientY) {
-            const rect = card.getBoundingClientRect();
-            const x = clientX - rect.left;
-            const y = clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            const rotateX = ((y - centerY) / centerY) * -14;
-            const rotateY = ((x - centerX) / centerX) * 14;
-
-            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
-            gloss.style.opacity = '1';
-            gloss.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255,255,255,0.45), transparent 65%)`;
+    async function verificarRomAcessivel(url) {
+      try {
+        const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (!res.ok) {
+          return { ok: false, motivo: `Não foi possível aceder à ROM (HTTP ${res.status}).` };
         }
-
-        function resetCard() {
-            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-            gloss.style.opacity = '0';
+        const len = Number(res.headers.get("content-length") || 0);
+        if (res.headers.has("content-length") && len < 1024) {
+          return { ok: false, motivo: "O ficheiro da ROM parece vazio ou corrompido (< 1 KB)." };
         }
+        return { ok: true };
+      } catch (err) {
+        return { ok: true };
+      }
+    }
 
-        card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
-        card.addEventListener('mouseleave', resetCard);
-        card.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) {
-                handleMove(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        }, { passive: true });
-        card.addEventListener('touchend', resetCard);
+    function iniciarEmulatorJS(romUrl) {
+      if (emulatorLoaded) return;
+      emulatorLoaded = true;
 
-        document.getElementById('startBtn').addEventListener('click', () => {
-            document.getElementById('launcher').style.display = 'none';
-            document.getElementById('game-container').style.display = 'block';
+      window.EJS_player = "#game";
+      window.EJS_core = "nes";
+      window.EJS_gameName = "Final Fantasy";
+      window.EJS_gameUrl = romUrl;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+      window.EJS_fullscreenOnLoaded = false;
+      window.EJS_virtualGamepad = true;
+      window.EJS_backgroundImage = COVER_FILENAME;
 
-            window.EJS_player = '#game';
-            window.EJS_core = 'nes';
-            window.EJS_gameName = 'Final Fantasy';
-            window.EJS_gameUrl = 'Final%20Fantasy%20(USA).nes';
-            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-            window.EJS_language = 'pt-BR';
-            window.EJS_startOnLoaded = true;
-            window.EJS_color = '#2563eb';
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.async = true;
+      script.onerror = () => {
+        statusMsg.textContent = "Falha ao carregar o motor do EmulatorJS. Verifica a tua ligação.";
+        statusMsg.classList.add("error");
+      };
+      document.body.appendChild(script);
+    }
 
-            const script = document.createElement('script');
-            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-            document.body.appendChild(script);
-        });
-    </script>
+    btnStart.addEventListener("click", async () => {
+      statusMsg.classList.remove("error");
+      statusMsg.textContent = "A verificar ficheiro da ROM...";
+
+      const romUrl = encodeURI(ROM_FILENAME);
+      const check = await verificarRomAcessivel(romUrl);
+
+      if (!check.ok) {
+        statusMsg.textContent = `${check.motivo} Confere o nome exato do ficheiro .nes na pasta.`;
+        statusMsg.classList.add("error");
+        return;
+      }
+
+      launcherEl.style.display = "none";
+      emulatorScreenEl.classList.add("active");
+      gameContainerEl.style.width = "100%";
+      gameContainerEl.style.height = "100%";
+
+      iniciarEmulatorJS(romUrl);
+    });
+
+    btnBackCover.addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        statusMsg.textContent = "Já estás na tela inicial do jogo.";
+      }
+    });
+
+    btnExit.addEventListener("click", () => {
+      window.location.reload();
+    });
+  </script>
 </body>
 </html>
