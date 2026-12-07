@@ -28,7 +28,6 @@
             justify-content: center;
         }
 
-        /* Tela Inicial (Launcher Card) */
         #launcher {
             display: flex;
             flex-direction: column;
@@ -39,7 +38,6 @@
             padding: 24px;
             text-align: center;
             z-index: 10;
-            transition: opacity 0.4s ease;
         }
 
         .brand-tag {
@@ -52,7 +50,6 @@
             opacity: 0.85;
         }
 
-        /* Container 3D da Capa */
         .cover-wrapper {
             perspective: 1000px;
             margin-bottom: 26px;
@@ -78,7 +75,6 @@
             display: block;
         }
 
-        /* Brilho dinâmico sobre a capa */
         .gloss {
             position: absolute;
             inset: 0;
@@ -103,7 +99,6 @@
             margin-bottom: 28px;
         }
 
-        /* Botão Jogar */
         .play-btn {
             width: 100%;
             max-width: 260px;
@@ -123,23 +118,8 @@
 
         .play-btn:active {
             transform: scale(0.96);
-            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.35);
         }
 
-        /* Opção alternativa caso queira carregar o .nes direto do celular */
-        .rom-upload-label {
-            margin-top: 16px;
-            font-size: 12px;
-            color: #7b8794;
-            text-decoration: underline;
-            cursor: pointer;
-        }
-
-        #romInput {
-            display: none;
-        }
-
-        /* Área do Emulador em Tela Cheia */
         #game-container {
             display: none;
             position: fixed;
@@ -163,8 +143,7 @@
 
         <div class="cover-wrapper">
             <div class="cover-card" id="coverCard">
-                <!-- Coloque a imagem da capa na mesma pasta com o nome capa.jpg -->
-                <img src="capa.jpg" alt="Final Fantasy NES" onerror="this.style.display='none'">
+                <img src="nes_finalfantasy_2.jpg" alt="Final Fantasy NES">
                 <div class="gloss" id="gloss"></div>
             </div>
         </div>
@@ -173,9 +152,6 @@
         <p class="game-subtitle">Nintendo Entertainment System • 1987</p>
 
         <button class="play-btn" id="startBtn">Jogar Agora</button>
-
-        <label for="romInput" class="rom-upload-label">Ou selecionar arquivo .nes do aparelho</label>
-        <input type="file" id="romInput" accept=".nes,.zip">
     </div>
 
     <div id="game-container">
@@ -183,7 +159,6 @@
     </div>
 
     <script>
-        // --- Efeito 3D e Brilho na Capa ---
         const card = document.getElementById('coverCard');
         const gloss = document.getElementById('gloss');
 
@@ -209,7 +184,6 @@
 
         card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
         card.addEventListener('mouseleave', resetCard);
-
         card.addEventListener('touchmove', (e) => {
             if (e.touches.length > 0) {
                 handleMove(e.touches[0].clientX, e.touches[0].clientY);
@@ -217,15 +191,14 @@
         }, { passive: true });
         card.addEventListener('touchend', resetCard);
 
-        // --- Inicialização do EmulatorJS ---
-        function startEmulator(romUrl) {
+        document.getElementById('startBtn').addEventListener('click', () => {
             document.getElementById('launcher').style.display = 'none';
             document.getElementById('game-container').style.display = 'block';
 
             window.EJS_player = '#game';
             window.EJS_core = 'nes';
             window.EJS_gameName = 'Final Fantasy';
-            window.EJS_gameUrl = romUrl;
+            window.EJS_gameUrl = 'Final%20Fantasy%20(USA).nes';
             window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
             window.EJS_language = 'pt-BR';
             window.EJS_startOnLoaded = true;
@@ -234,20 +207,6 @@
             const script = document.createElement('script');
             script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
             document.body.appendChild(script);
-        }
-
-        // Botão principal: aponta para o arquivo finalfantasy.nes na mesma pasta do repositório
-        document.getElementById('startBtn').addEventListener('click', () => {
-            startEmulator('finalfantasy.nes');
-        });
-
-        // Caso você selecione o arquivo .nes manualmente pelo navegador
-        document.getElementById('romInput').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                const blobUrl = URL.createObjectURL(file);
-                startEmulator(blobUrl);
-            }
         });
     </script>
 </body>
